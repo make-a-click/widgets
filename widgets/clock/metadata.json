@@ -1,0 +1,33 @@
+{
+  "name": "World Clock",
+  "shortDescription": "Shows what time it is where you live.",
+  "longDescription": "Let people see your local time before they write to you.\n\nChoose your time zone, a 12 or 24 hour clock, the colour and a short text above the time.",
+  "developer": "make-a.click",
+  "github": "make-a-click",
+  "version": "1.0.0",
+  "tags": ["time", "simple"],
+  "height": 150,
+  "settings": [
+    { "key": "title", "type": "text", "label": "Text above the time", "maxLength": 40, "default": "My time" },
+    { "key": "zone", "type": "select", "label": "Time zone", "default": "Europe/Bratislava", "options": [
+      { "value": "Europe/Bratislava", "label": "Bratislava, Prague, Vienna" },
+      { "value": "Europe/London", "label": "London, Lisbon" },
+      { "value": "Europe/Athens", "label": "Athens, Helsinki, Kyiv" },
+      { "value": "Europe/Istanbul", "label": "Istanbul" },
+      { "value": "America/New_York", "label": "New York, Toronto" },
+      { "value": "America/Chicago", "label": "Chicago, Dallas" },
+      { "value": "America/Denver", "label": "Denver" },
+      { "value": "America/Los_Angeles", "label": "Los Angeles, Vancouver" },
+      { "value": "America/Sao_Paulo", "label": "São Paulo" },
+      { "value": "Africa/Johannesburg", "label": "Johannesburg" },
+      { "value": "Asia/Dubai", "label": "Dubai" },
+      { "value": "Asia/Kolkata", "label": "Delhi, Mumbai" },
+      { "value": "Asia/Singapore", "label": "Singapore, Manila" },
+      { "value": "Asia/Tokyo", "label": "Tokyo, Seoul" },
+      { "value": "Australia/Sydney", "label": "Sydney" }
+    ] },
+    { "key": "twelve", "type": "toggle", "label": "12 hour clock", "default": false },
+    { "key": "seconds", "type": "toggle", "label": "Show seconds", "default": true },
+    { "key": "color", "type": "color", "label": "Background", "default": "#1b2440" }
+  ]
+}

@@ -1,0 +1,72 @@
+name: Check add-on
+
+# pull_request_target runs this file and tools/ from the main branch, so a pull request cannot change its own check.
+# The files of the pull request are fetched as git objects and read as data. They are never checked out or executed
+# by node; the browser job opens them in Chrome, in a job that can only read this public repository.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+env:
+  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+  AUTHOR: ${{ github.event.pull_request.user.login }}
+  PR_NUMBER: ${{ github.event.pull_request.number }}
+
+jobs:
+  browser:
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      errors: ${{ steps.open.outputs.errors }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"
+      - id: open
+        run: node tools/ci.mjs browser
+
+  check:
+    if: always() && github.event_name == 'pull_request_target'
+    needs: browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"
+      - run: node tools/ci.mjs report
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BROWSER_ERRORS: ${{ needs.browser.outputs.errors }}
+
+  main:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node tools/check.mjs

@@ -1,0 +1,23 @@
+figure {
+  display: grid;
+  place-items: center;
+  min-height: 130px;
+  margin: 0;
+  padding: 24px;
+  border-radius: 18px;
+  background: var(--set-color);
+}
+
+blockquote {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  transition: opacity 0.4s;
+}
+
+blockquote.away { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { blockquote { transition: none; } }

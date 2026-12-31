@@ -1,0 +1,17 @@
+{
+  "name": "Rotating Quotes",
+  "shortDescription": "Up to three of your own quotes, taking turns.",
+  "longDescription": "Write one, two or three short quotes. The widget shows one at a time and changes it by itself.\n\nPeople who asked their device for less motion see the change without the fade.",
+  "developer": "make-a.click",
+  "github": "make-a-click",
+  "version": "1.0.0",
+  "tags": ["text", "quotes"],
+  "height": 140,
+  "settings": [
+    { "key": "first", "type": "text", "label": "First quote", "maxLength": 160, "default": "Make something today that you will like tomorrow." },
+    { "key": "second", "type": "text", "label": "Second quote", "maxLength": 160, "default": "Small steps every day." },
+    { "key": "third", "type": "text", "label": "Third quote", "maxLength": 160, "default": "" },
+    { "key": "pause", "type": "range", "label": "Seconds per quote", "min": 3, "max": 20, "step": 1, "default": 6 },
+    { "key": "color", "type": "color", "label": "Background", "default": "#3a2352" }
+  ]
+}
