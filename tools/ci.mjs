@@ -38,7 +38,7 @@ if (process.argv[2] === 'find') {
   // Ownership is decided in the report; here only the add-on itself matters.
   const { addon } = checkPullRequest({ base, head, author, trusted: true });
   const page = addon && framePage(addon);
-  if (!page) { console.log('Nothing to open.'); process.exit(0); }
+  if (!page) { output('errors', '[]'); console.log('Nothing to open.'); process.exit(0); }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'add-on-'));
   fs.writeFileSync(path.join(dir, 'page.html'), page);
   const chrome = process.env.CHROME || 'google-chrome';
