@@ -1,64 +1,92 @@
 name: Check add-on
 
-# pull_request_target runs this file and tools/ from the main branch, so a pull request cannot change its own check.
-# The files of the pull request are fetched as git objects and read as data. They are never checked out or executed
-# by node; the browser job opens them in Chrome, in a job that can only read this public repository.
+# workflow_run uses this file and tools/ from the main branch, so a pull request cannot change its own check.
+# The files of the pull request are fetched as git objects and only read as data, never checked out or run by node.
+# The browser job opens them in Chrome, in a job that can do nothing but read this public repository.
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_run:
+    workflows: [Pull request]
+    types: [completed]
   push:
     branches: [main]
 
 permissions: {}
 
 concurrency:
-  group: check-${{ github.event.pull_request.number || github.sha }}
+  group: check-${{ github.event.workflow_run.head_sha || github.sha }}
   cancel-in-progress: true
 
 env:
-  BASE_SHA: ${{ github.event.pull_request.base.sha }}
-  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-  AUTHOR: ${{ github.event.pull_request.user.login }}
-  PR_NUMBER: ${{ github.event.pull_request.number }}
+  HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+  HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+  HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
 
 jobs:
+  find:
+    if: github.event_name == 'workflow_run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: write
+    outputs:
+      number: ${{ steps.find.outputs.number }}
+      author: ${{ steps.find.outputs.author }}
+      check: ${{ steps.find.outputs.check }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: find
+        run: node tools/ci.mjs find
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
   browser:
-    if: github.event_name == 'pull_request_target'
+    if: needs.find.outputs.number
+    needs: find
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
     outputs:
       errors: ${{ steps.open.outputs.errors }}
+    env:
+      PR_NUMBER: ${{ needs.find.outputs.number }}
+      AUTHOR: ${{ needs.find.outputs.author }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
           persist-credentials: false
       - run: git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"
       - id: open
         run: node tools/ci.mjs browser
 
-  check:
-    if: always() && github.event_name == 'pull_request_target'
-    needs: browser
+  report:
+    if: always() && needs.find.outputs.number
+    needs: [find, browser]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
       pull-requests: write
+      checks: write
+    env:
+      PR_NUMBER: ${{ needs.find.outputs.number }}
+      AUTHOR: ${{ needs.find.outputs.author }}
+      CHECK_ID: ${{ needs.find.outputs.check }}
+      BROWSER_ERRORS: ${{ needs.browser.outputs.errors }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
           persist-credentials: false
       - run: git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"
       - run: node tools/ci.mjs report
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          BROWSER_ERRORS: ${{ needs.browser.outputs.errors }}
 
   main:
     if: github.event_name == 'push'
