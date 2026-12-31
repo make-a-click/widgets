@@ -1,0 +1,27 @@
+{
+  "name": "Check good",
+  "shortDescription": "Say in one sentence what this widget is.",
+  "longDescription": "Tell people more about your widget: what they see, and what they can change in the settings.",
+  "developer": "make-a.click test",
+  "github": "Jetomit-Bio",
+  "version": "1.0.0",
+  "tags": [
+    "simple"
+  ],
+  "height": 120,
+  "settings": [
+    {
+      "key": "accent",
+      "type": "color",
+      "label": "Accent colour",
+      "default": "#5b8cff"
+    },
+    {
+      "key": "title",
+      "type": "text",
+      "label": "Title",
+      "maxLength": 40,
+      "default": "Hello"
+    }
+  ]
+}
