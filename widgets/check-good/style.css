@@ -1,0 +1,8 @@
+.card {
+  padding: 20px;
+  border-radius: 18px;
+  background: #1c1c22;
+}
+
+h2 { margin: 0 0 6px; color: var(--set-accent); font-size: 20px; }
+p { margin: 0; }
